@@ -1,101 +1,78 @@
-# Svenska.dev
+# svenska.dev
 
-En lokal startmall baserad på Italo. Bevarar dess pappersbakgrund, korall/blå/gröna färger, Cormorant Garamond, IBM Plex Mono, arkiv, artikelsidor och blockredigerare. Startsidan utgår från språkfrågor i stället för italiensk språkhistoria.
+Den här versionen är ansluten till SvenskaDev. Databasen och exempeltexterna finns redan. Börja vid steg 3 under Supabase för att skapa redaktörer. Ändringar i redaktionen på localhost gäller också den anslutna databasen. För ett isolerat demo, töm url och key i en separat kopia av public/config.js.
 
-## Kör lokalt
 
-Kräver Node 22.13 eller senare.
+## Prova lokalt
 
-```sh
-npm install
-npm run dev
-```
-
-Öppna adressen som Next skriver ut, normalt http://localhost:3000.
+Öppna public/index.html eller kör följande i projektmappen.
 
 ```sh
-npm run typecheck
-npm run build
-npm start
+python3 -m http.server 8794 -b 127.0.0.1 -d public
 ```
 
-Utan Supabase visas lokalt grundinnehåll. `/admin` visar konfigurationshjälp. Google Fonts hämtas under bygget och serveras därefter lokalt av Next.
+Besök [startsidan](http://127.0.0.1:8794/) och tryck på pennan uppe till höger för att öppna [redaktionen](http://127.0.0.1:8794/#redaktion). Använd helst webbservern så att webbläsaren kan spara utkast konsekvent.
 
-## Anslut Supabase
+Med tom konfiguration lagras ändringar bara i den lokala webbläsaren under nyckeln svenskaPosts. Spara egna texter separat innan du går över till Supabase. Demot synkas aldrig. På en publik webbplats med tom konfiguration visas exemplen med redaktionen låst.
 
-1. Svenska.dev är konfigurerat för samma projekt som Fornsvenska.se: `https://woezrcirqbickpqoduck.supabase.co`. Denna mall använder egna tabeller: `svenska_nodes`, `svenska_admins`, `svenska_drafts` och `svenska_settings`.
-2. **Installationen i det valda projektet är redan genomförd den 17 oktober 2026. Kör inte installationsfilen igen där.** Följande gäller om projektet ska installeras från början på annan plats. Vid en ny installation: kör **`supabase/install-svenska.sql`** en gång i projektets SQL Editor. Filen samlar de tre migrationerna i en transaktion. Om du hellre kör dem separat är ordningen:
-   - `supabase/migrations/20261017_svenska_dev.sql`
-   - `supabase/migrations/20261017_editorial_workflow.sql`
-   - `supabase/migrations/20261017_homepage.sql`
+## Välj inläggstyp
 
-   De skapar arkivet, privata utkast, versionskontroll, publiceringsfunktioner och RLS. Italos tabeller ändras inte. Om de två första migrationerna redan är körda behöver du endast köra startsidans migration. Alla tre är redan körda i det valda projektet. Befintligt innehåll bevaras som publicerat vid uppgraderingen.
-3. Det befintliga administratörskontot från Fornsvenska.se har fått åtkomst till svenska.dev enligt ditt val. Samma användare och lösenord kan användas. För ytterligare administratörer: välj ett konto i Authentication → Users, bekräfta e-postadressen och lägg till kontots UUID med SQL Editor:
+Öppna ett inlägg i redaktionen och välj **Kort** eller **Långt** i fältet Inläggstyp. Formatet gäller båda språken och kan ändras även efter publicering. Inläggets länk är densamma.
+
+- **Kort** öppnas i ett fönster över den sida du läser. Ingressen visas med stora bokstäver. Rulla ned eller tryck på nedåtpilen för att läsa brödtexten. Verktygsraden ändrar bara din egen läsvy. Stäng via den röda knappen, Esc eller ett klick utanför fönstret.
+- **Långt** har en egen helsidesvy med ett bokuppslag på svart bakgrund. Vänstersidan visar inläggsbilden i gråskala. Högersidan visar rubrik, ingress och text. Om texten fortsätter, använd pilarna under uppslaget eller tangentbordets vänster- och högerpil. På smala skärmar läser du sidorna uppifrån och ned. Stäng med krysset eller Esc.
+
+Exemplet *Är det de eller dem?* är kort och *Varifrån kommer vore?* är långt. Nya inlägg börjar som korta. Formatet lagras i data.format i befintlig JSON. Du behöver inte köra setup.sql igen när du uppdaterar en tidigare installation. Gamla exempel utan format får sitt standardformat från public/posts.js. Övriga befintliga inlägg utan format visas som korta tills redaktionen väljer något annat. Befintliga texter skrivs aldrig över av uppdateringen.
+
+## Redigera
+
+Öppna **Nytt inlägg** eller välj ett befintligt. Du kommer direkt till läsvyn. Klicka på rubriken, ingressen eller brödtexten för att skriva. I korta inlägg sitter rubriken i fönstrets titelrad. Rulla ned eller tryck på pilen för att nå brödtexten. Växla mellan **SV** och **EN**. Texten finns kvar under arbetet när du växlar språk eller vy. Spara som utkast innan du lämnar sidan.
+
+**Förhandsgranska** döljer redigeringsverktygen och visar den aktuella texten utan att spara eller publicera den. Byt språk i själva läsvyn. Återgå med Esc, den röda stängningsknappen eller **Redigera** i bokvyn.
+
+**Inställningar & kolumner** öppnar formuläret med bild, ämne, val för högerspalten och båda språken sida vid sida. Du kan också förhandsgranska direkt från respektive språkknapp där. Använd * runt ett ord i formuläret för kursiv stil och en tom rad före ett nytt stycke. I läsvyn kan du markera ett ord och trycka på ⌘I eller Ctrl+I.
+
+För långa inlägg flödar texten automatiskt till fler sidor på datorn. Bara första uppslaget har en bild. Med **+ Ny sida** lägger du till en manuell sidbrytning sist i den aktuella språkversionen. **− Sista sidan** tar bort sista manuella avsnittet på det språket. I kolumnerna motsvarar tre bindestreck på en egen rad en sidbrytning. På mobil läser du texten löpande och manuella sidbrytningar skiljer avsnitten åt.
+
+Svensk rubrik räcker för ett utkast. Vid publicering behövs båda språkens rubrik, ingress och brödtext. Fyll i eller ta bort tomma sidor innan publicering. För redan publicerade inlägg sparas dina ändringar först med **Uppdatera**. **Avpublicera** flyttar hela inlägget till utkast.
+
+Välj bild ur listan genom att tömma bildfältet, eller klistra in en publik direktlänk via HTTPS. För egna bilder kan du lägga filer i public/assets i GitHub och sedan ange hela bildadressen på webbplatsen. Redaktionens bildfält laddar inte upp filer. Använd bilder du har rätt att publicera. Kontrollera utsnittet på mobil och dator.
+
+Senaste publicering får huvudytan. Publiceringstid används internt för sortering och visas inte. Uppdatering behåller placeringen. Avpublicering tar bort inlägget från startsidan och gör det till utkast. Vid ny publicering hamnar det överst. Utvalda inlägg visas även i högerspalten. Besökare ser ändringar vid nästa sidladdning utan ny Netlify-publicering.
+
+## 1. Supabase
+
+1. Skapa ett tomt projekt. Kör hela setup.sql en gång i SQL Editor. Det skapar posts och editors med [radbaserade åtkomstregler](https://supabase.com/docs/guides/database/postgres/row-level-security). Kontrollera att Data API är aktiverat för public.
+2. För en fylld startsida kör även examples.sql. Hoppa över detta för att börja med en tom publikation. Exemplen har fiktiva publiceringsdatum och bör språkgranskas inför publicering.
+3. Stäng av öppen registrering under Authentication. Skapa din användare under Authentication → Users med e-post och lösenord. Bekräfta e-postadressen. Kopiera användarens UUID.
+4. Ersätt UUID i följande SQL och kör i SQL Editor. Varje redaktör kan ändra alla inlägg.
 
 ```sql
-insert into public.svenska_admins (user_id) values ('ANVÄNDARENS-UUID');
+insert into public.editors (id) values ('DITT-UUID');
 ```
 
-4. `.env.local` är nu skapad med det valda projektets URL och den publika anon-nyckeln från Italo. Filen ignoreras av Git. Inga privata nycklar har kopierats. Vid installation på en annan dator: utgå från `.env.local.example` och fyll i projektets publika anon-nyckel. Service role-nyckel behövs inte i webbappen.
-5. Starta om utvecklingsservern, gå till `/admin` och logga in med hela e-postadressen och lösenordet. För korta användarnamn används `fornsvenska.local`, precis som i Italos projektkonfiguration. Använd hela e-postadressen om ditt konto använder en annan domän.
-6. Grundinnehållet är redan importerat: 10 arkivnoder, varav 4 publicerade exempelartiklar. **Synkronisera grundinnehåll** kan användas för att lägga till eventuella saknade mallnoder. Befintliga texter, namn, ordning och beskrivningar bevaras; tomma dokument fylls. Öppna sedan ett arkiv och välj **Redigera sidan** i adminlisten.
+5. Hämta Project URL och Publishable key från Supabase Connect. Ändra public/config.js och behåll variabelnamnet.
 
-Du kan skapa mappar och dokument, ändra ordning och bygga artiklar av text, två spalter, tabeller, exempel, citat och notiser. Källor läggs till, ändras och tas bort i redigeringsläget. Använd fullständiga http- eller https-länkar.
+```js
+const config = { url: 'https://PROJEKTID.supabase.co', key: 'sb_publishable_ERSÄTT' }
+```
 
-## Utkast och publicering
+Använd enbart publik nyckel. Lägg aldrig in lösenord, secret eller service_role i filerna. För att dra in behörighet tar du bort användarens rad i editors.
 
-- `/admin` visar artiklar och utkast. Öppna en artikel och välj **Redigera sidan** i adminlisten.
-- Textändringar autosparas som **privata utkast**. **Spara utkast** sparar direkt och kan användas igen efter ett anslutningsfel.
-- **Förhandsgranska** visar utkastet utan redigeringsfält. Endast administratörer kan läsa det.
-- **Publicera** gör en ny artikel tillgänglig. **Publicera ändringar** ersätter den tidigare publika versionen. Titel och ingress krävs.
-- **Avpublicera** tar bort artikeln ur besökarnas arkiv och behåller texten i redaktionen.
-- När flera flikar redigerar samma artikel avvisas en gammal version. Kopiera vid behov din osparade text innan du laddar om; slå sedan ihop ändringarna manuellt.
+6. Ladda om lokalt och logga in med pennan. Kontrollera att ett utkast bara syns i redaktionen och att en publicering syns i ett privat webbläsarfönster. Ansluten lokal redaktion skriver till samma databas som sajten.
 
-Utkast ligger i `svenska_drafts`, som skyddas av RLS även för direkt API-läsning. `svenska_nodes.content` innehåller bara den publicerade versionen. Publicering och avpublicering använder versionskontroll i en transaktion. Arkivrubriker för artiklar ändras också i utkastet; mapparnas namn och ordning ändras direkt.
+## 2. GitHub
 
-Synkroniseringen från `/admin` publicerar mallens exempelartiklar när de först läggs till. Den bevarar befintliga utkast, även efter avpublicering. När importen slutförts är databasen huvudkälla: att tömma en sektion eller avpublicera en artikel hämtar inte tillbaka lokalt mallinnehåll. Anslutningsfel visar ett fel i stället för att ersätta redaktionens innehåll med malltext.
+Skapa ett nytt tomt arkiv. Lägg projektmappens innehåll direkt i roten så att netlify.toml ligger bredvid public. Du kan använda GitHub Desktop eller ladda upp via GitHubs webbgränssnitt. Kontrollera att public/assets kom med. SQL-filerna innehåller inga kontouppgifter. Lägg inga privata utkast i GitHub.
 
-Kontrollera alltid att adminlisten visar **Sparat** innan du stänger eller går tillbaka med webbläsarens bakåtknapp. Vanliga interna länkar väntar på pågående sparning; ett fönster med osparad text varnar vid stängning. Källformulärets nya/ändrade källa måste först bekräftas med **Lägg till källa** eller **Spara källa**.
+## 3. Netlify
 
-## Redigera startsidan
+Importera ett befintligt projekt från GitHub och välj arkivet. Använd roten som bas, lämna byggkommandot tomt och välj public som publiceringsmapp. Inställningen finns i netlify.toml. Se [Netlifys bygginställningar](https://docs.netlify.com/build/configure-builds/overview/).
 
-På `/admin` finns avsnittet **Startsidan**. Där ändrar du överrubrik, huvudrubrikens två rader, introduktion och ordningen på 1–4 utvalda artiklar. **Spara startsidan** uppdaterar den publika startsidan direkt. Detta formulär har separat versionskontroll: en äldre flik får ett konfliktmeddelande i stället för att skriva över en nyare version.
+Testa den tilldelade netlify.app-adressen. Lägg sedan till svenska.dev i domäninställningarna om du äger domänen. Följ DNS-anvisningarna och kontrollera att HTTPS är aktivt. Ange den slutliga adressen som Site URL i Supabase Authentication. Testa inloggning, språkbyte och publicering på domänen.
 
-Urvalet använder artikel-ID:n och bygger länkar från det publicerade arkivet. Artiklar som avpubliceras eller tas bort döljs automatiskt från urvalet. Spara med minst en publicerad artikel; samma artikel kan inte väljas flera gånger. Startsidan hämtar publicerade rubriker, även när redaktören har opublicerade rubrikändringar i ett utkast.
+## Filer och källor
 
-De övriga startsidessektionernas texter och språkexempel ligger fortfarande i kod. Formuläret sparas uttryckligen med knappen, till skillnad från artiklarnas autosparning. Kontrollera sparmeddelandet innan du byter sida.
+HTML, CSS och vanlig JavaScript utan byggsteg. Supabase JS 2.121.0 och Outfit från Fontsource 5.3.1 ligger lokalt. Licenser och bildlänkar finns i public/assets. Bilderna är WebP-versioner av äldre verk från Wikimedia Commons. Huvudbilden är Anders Zorns Midsommardans.
 
-## Omfattning
-
-Fyra sektioner, fyra korta exempelartiklar och tomma mappar för kommande innehåll. Det är en mall, inte en färdig heltäckande referensgrammatik. Språkrådet är länkat i relevanta artiklar; ordvalslistan är egna redaktionella förslag. Italo har lästs som referensmaterial och inte ändrats.
-
-Se [PLAN.md](PLAN.md) för innehållsförslag, etapper och lanseringskrav. Databasinstallationen och importen är genomförda i det valda projektet. Första innehållet är publicerat i databasen. Webbplatsen har inte driftsatts på svenska.dev och inga DNS-ändringar har gjorts.
-
-## Verifiering, 17 oktober 2026
-
-- `npm test` kör migrations- och RLS-tester i lokal PostgreSQL (PGlite), samt validering av källänkar. De täcker besökare, vanliga användare, administratörer, privata utkast, publicering, avpublicering, versionskonflikter, omordning och uppgradering från den första mallen.
-- Tio testfall, TypeScript-kontrollen och produktionsbygget med den valda projektkonfigurationen godkända. HTTP-kontroll av startsida, admin, arkiv och exempelartiklar gav 200; okänd sektion gav 404. Adminsidan skickar noindex och besökarnas artiklar saknar administrationsverktyg.
-- PGlite-tester kompletteras nu med kontroller i det riktiga projektet: publik läsning av 10 noder och installerad status, nekad publik åtkomst till utkast och administratörer samt behörighetskontroll med den befintliga administratörens databasroll. Inloggning med befintligt konto, artikelredigering, privat sparning, förhandsgranskning och publicering har nu verifierats i webbappen.
-- Startsida och artikelmall har granskats i webbläsare vid cirka 670 px bredd. Fullständig kontroll på fler skärmstorlekar återstår före lansering.
-
-Förhandsbild: `preview.png`. Starta med `npm run dev` för fortsatt arbete.
-
-## Installerat Supabase-projekt
-
-Installation och grundimport utfördes den 17 oktober 2026 i `woezrcirqbickpqoduck`. Före och efter installationen hade de ursprungliga tabellerna `nodes` och `admins` 102 respektive 1 post. Inga skrivoperationer utfördes mot dem. Den enda befintliga administratörens UUID lades, med ditt godkännande, till i `svenska_admins`.
-
-Kontroller: `svenska_nodes` har 10 noder (4 artiklar), `svenska_drafts` har 4 redaktionella versioner, `svenska_settings.initialized` är true. Publik åtkomst till `svenska_drafts` och `svenska_admins` nekas av API:t (HTTP 401, Postgres-kod 42501). Administratörens databasroll kan läsa 4 redaktionella versioner och 10 noder. Startsida, admin-inloggning, arkiv och artikelsidor har verifierats lokalt mot den riktiga databasen.
-
-Grundimporten finns för dokumentation i `supabase/operations/seed-initial.sql`. Den lägger endast till saknade noder och är testad att bevara befintligt innehåll vid upprepad körning. Fortsatt redaktionellt arbete görs via `/admin`.
-
-## Verifierad redigering i webbappen
-
-Den 17 oktober 2026 provades det befintliga kontot via `/admin`. Konjunktivartikelns underrubrik ändrades till ”Konjunktivens former och användning” och sparades som utkast. Det publika API:t behöll den tidigare underrubriken före publicering och visade den nya efter publicering. Förhandsgranskningen kontrollerades före publiceringen. Startsidesurvalet sparades via formuläret och verifierades publikt med version 1. Migrationen för startsidans inställningar är installerad.
-
-Bilder: `admin-homepage.png` visar formuläret, `supabase-installed.png` visar tidigare databasverifiering. Återstående granskning före lansering: fler skärmstorlekar, samtliga blocktyper via UI, sökning/SEO och drift på svenska.dev.
-
-Produktionsbygget och slutkontrollen är godkända efter införandet av startsidans redigering. Startsidan renderas dynamiskt på servern och läser aktuellt publicerat urval vid besök. En oinloggad klient fick 200 för startsida/artikel och inloggningsformulär för `/admin`; startsidesredigeringen visades inte utan inloggning. Det inloggade kontots produktionsvy granskades separat. Den tillfälliga granskningsservern är avslutad; använd `npm run dev` vid fortsatt lokalt arbete.
-
-## Om Turbopack tappar projektet efter en flytt
-
-Stoppa den gamla utvecklingsservern och starta från projektets aktuella mapp. `next.config.ts` anger nu Turbopacks rot utifrån konfigurationsfilens plats, enligt [Nexts rotkonfiguration](https://nextjs.org/docs/app/api-reference/config/next-config-js/turbopack#root-directory). Den tidigare utvecklingscachen säkerhetskopierades till en tillfällig mapp vid felsökningen den 17 oktober 2026. En ny cache skapades, och startsida, artikelsida, admin och ikon verifierades med HTTP 200.
+För vidare läsning om [de och dem hos Språkrådet](https://www.isof.se/svenska-spraket/pa-gang/nyheter/nyheter-svenska/2023-03-23-de-och-dem-fortsatt-norm-for-standardsvenskan) och [svenska ordböcker](https://svenska.se/).
