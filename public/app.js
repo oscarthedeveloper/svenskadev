@@ -2,12 +2,11 @@ const $ = s => document.querySelector(s)
 const main = $('main'), aside = $('aside'), dialog = $('dialog')
 const local = !config.url && !config.key && ['localhost','127.0.0.1','[::1]',''].includes(location.hostname)
 const db = config.url && config.key ? supabase.createClient(config.url,config.key) : null
-let lang = localStorage.language === 'en' ? 'en':'sv', posts=[], sequence=0
-const t=(sv,en)=>lang==='sv'?sv:en
+let posts=[], sequence=0
 const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const fmt=s=>esc(s).replace(/\*([^*\n]+)\*/g,'<em>$1</em>').replaceAll('\n','<br>')
-const topics=()=>[t('Språkvård','Usage'),t('Språkhistoria','Language history'),t('Grammatik','Grammar')]
-const field=(p,k)=>fmt(p.data[k+'_'+lang])
+const topics=()=>['Språkvård','Språkhistoria','Grammatik']
+const field=(p,k)=>fmt(p.data[k+'_sv'])
 const link=p=>'#artikel/'+p.id
 const img=p=>'<img alt="" src="'+esc(p.data.image)+'">'
 const title=p=>field(p,'title')
@@ -16,30 +15,29 @@ const row=p=>'<a class="row" href="'+link(p)+'"><strong>'+title(p)+'</strong></a
 const card=p=>'<a class="card" href="'+link(p)+'">'+img(p)+meta(p)+'<h2>'+title(p)+'</h2><p>'+field(p,'lead')+'</p></a>'
 function home(list){
  const [p,...rest]=list
- if(!p)return t('Inga publicerade inlägg.','No published articles.')
- return '<a class="hero" href="'+link(p)+'">'+img(p)+'<div><h1>'+title(p)+'</h1><u>'+t('Läs mer','Read more')+'</u></div></a><div class="grid">'+
+ if(!p)return 'Inga publicerade inlägg.'
+ return '<a class="hero" href="'+link(p)+'">'+img(p)+'<div><h1>'+title(p)+'</h1><u>'+'Läs mer'+'</u></div></a><div class="grid">'+
  [0,1,2,3].map(n=>'<div>'+rest.filter((_,i)=>i%4===n).map(card).join('')+'</div>').join('')+'</div>'
 }
 function chromeText(){
- document.documentElement.lang=lang
+ document.documentElement.lang='sv'
  document.title='svenska.dev'
- $('#tag').textContent=t('Svenska språket, i går och i dag','The Swedish language, yesterday and today')
- for(const id of ['sv','en']) $('#'+id).setAttribute('aria-pressed',lang===id)
- for(const [id,label] of Object.entries({menu:t('Meny','Menu'),search:t('Sök','Search'),pen:t('Redaktion','Editorial desk'),close:t('Stäng','Close')})){
+ $('#tag').textContent='Svenska språket, i går och i dag'
+ for(const [id,label] of Object.entries({menu:'Meny',search:'Sök',pen:'Redaktion',close:'Stäng'})){
   $('#'+id).title=label
   $('#'+id).setAttribute('aria-label',label)
  }
- $('dialog div').innerHTML='<a href="#">'+t('Startsidan','Home')+'</a>'+topics().map((s,i)=>'<a href="#amne/'+i+'">'+s+'</a>').join('')+'<a href="#sok">'+t('Sök i arkivet','Search archive')+'</a><a href="#redaktion">'+t('Redaktion','Editorial desk')+'</a><a href="assets/bilder.txt">'+t('Bildkällor','Image credits')+'</a>'
+ $('dialog div').innerHTML='<a href="#">'+'Startsidan'+'</a>'+topics().map((s,i)=>'<a href="#amne/'+i+'">'+s+'</a>').join('')+'<a href="#sok">'+'Sök i arkivet'+'</a><a href="#redaktion">'+'Redaktion'+'</a><a href="assets/bilder.txt">'+'Bildkällor'+'</a>'
 }
 function sidebar(list){
- aside.innerHTML='<p>'+t('Svenska.dev handlar om svensk språkhistoria och språkvård. Här får du svar på vardagliga språkfrågor och kan följa ord och böjningsformer genom århundradena. Varifrån kommer våra uttryck? Och varför säger vi som vi gör?','Svenska.dev explores the history and usage of Swedish. Find answers to everyday questions and follow words and grammatical forms through the centuries. Where do our expressions come from? Why do we speak the way we do?')+'</p>'
+ aside.innerHTML='<p>'+'Svenska.dev handlar om svensk språkhistoria och språkvård. Här får du svar på vardagliga språkfrågor och kan följa ord och böjningsformer genom århundradena. Varifrån kommer våra uttryck? Och varför säger vi som vi gör?'+'</p>'
  const picks=list.filter(p=>p.data.pick)
- if(picks.length)aside.innerHTML+='<h2>'+t('Utvalda inlägg','Selected articles')+'</h2>'+picks.map(p=>'<a class="pick" href="'+link(p)+'">'+img(p)+'<div><strong>'+title(p)+'</strong></div></a>').join('')
+ if(picks.length)aside.innerHTML+='<h2>'+'Utvalda inlägg'+'</h2>'+picks.map(p=>'<a class="pick" href="'+link(p)+'">'+img(p)+'<div><strong>'+title(p)+'</strong></div></a>').join('')
 }
 function search(list,query=''){
- main.innerHTML='<h1>'+t('Sök i arkivet','Search archive')+'</h1><input type="search" aria-label="'+t('Sök','Search')+'"><section></section>'
+ main.innerHTML='<h1>'+'Sök i arkivet'+'</h1><input type="search" aria-label="'+'Sök'+'"><section></section>'
  const input=$('input')
- input.oninput=()=>{$('section').innerHTML=list.filter(p=>['title','lead','body'].some(k=>p.data[k+'_'+lang].toLowerCase().includes(input.value.toLowerCase()))).map(row).join('')||t('Inga träffar','No results')}
+ input.oninput=()=>{$('section').innerHTML=list.filter(p=>['title_sv','lead_sv','body_sv','opening_sv','works'].some(k=>String(p.data[k]||'').toLowerCase().includes(input.value.toLowerCase()))).map(row).join('')||'Inga träffar'}
  input.value=query
  input.oninput()
  input.focus()
@@ -68,7 +66,7 @@ async function render(){
  const edit=page==='redaktion'
  $('#layout').classList.toggle('wide',edit)
  aside.hidden=edit
- main.textContent=t('Hämtar inlägg …','Loading …')
+ main.textContent='Hämtar inlägg …'
  window.scrollTo(0,0)
  try{
   if(edit&&!local){
@@ -91,13 +89,13 @@ async function render(){
   sidebar(list)
   const origin=post ? history.state?.origin : location.hash
   const [section,topic]=(origin||'').slice(1).split('/')
-  if(page==='artikel'&&!post)main.textContent=t('Inlägget saknas.','Article unavailable.')
+  if(page==='artikel'&&!post)main.textContent='Inlägget saknas.'
   else if(section==='sok')search(list,history.state?.query)
   else if(section==='amne')main.innerHTML='<h1>'+esc(topics()[topic])+'</h1>'+list.filter(p=>String(p.data.topic)===topic).map(row).join('')
   else main.innerHTML=home(list)
   if(history.state?.y)window.scrollTo(0,history.state.y)
   if(post)openShort(post)
- }catch(e){if(seq===sequence)main.textContent=t('Kunde inte hämta inläggen. ','Could not load articles. ')+e.message}
+ }catch(e){if(seq===sequence)main.textContent='Kunde inte hämta inläggen. '+e.message}
 }
 function login(message=''){
  main.innerHTML='<h1>Redaktion</h1><form id="login"><label>E-post<input required type="email" name="email"></label><label>Lösenord<input required type="password" name="password"></label><button>Logga in</button><output>'+esc(message)+'</output></form>'
@@ -119,15 +117,18 @@ function desk(id){
 }
 function editor(p){
  const d=p?.data||{}
- main.innerHTML+='<form><div class="actions"><button type="button" id="visual">Redigera i läsvyn</button><button type="button" id="previewSV">Förhandsgranska SV</button><button type="button" id="previewEN">Förhandsgranska EN</button></div><div class="twins"><label>Inläggstyp<select name="format"><option value="short">Kort – fönster</option><option value="long" '+(formatOf(p)==='long'?'selected':'')+'>Långt – helsida</option></select></label><label>Ämne<select name="topic">'+topics().map((s,i)=>'<option value="'+i+'" '+(i===d.topic?'selected':'')+'>'+s+'</option>').join('')+'</select></label></div>'+
+ main.innerHTML+='<form><div class="actions"><button type="button" id="visual">Redigera i läsvyn</button><button type="button" id="previewSV">Förhandsgranska</button></div><div class="twins"><label>Inläggstyp<select name="format"><option value="short">Kort – fönster</option><option value="long" '+(formatOf(p)==='long'?'selected':'')+'>Långt – helsida</option></select></label><label>Ämne<select name="topic">'+topics().map((s,i)=>'<option value="'+i+'" '+(i===d.topic?'selected':'')+'>'+s+'</option>').join('')+'</select></label></div>'+
  '<label>Bildadress (https:// eller välj en lokal bild)<input list="images" name="image" value="'+esc(d.image||'assets/25.webp')+'"></label><datalist id="images">'+examples.map(x=>'<option value="'+x.data.image+'">').join('')+'</datalist>'+
- '<label><input type="checkbox" name="pick" '+(d.pick?'checked':'')+'>Visa bland utvalda inlägg</label><p>Skriv *ord* för kursiv stil. En tom rad börjar ett nytt stycke. I långa inlägg ger --- på en egen rad en ny textsida.</p><div class="twins">'+
- ['sv','en'].map(l=>'<section lang="'+l+'"><h2>'+l.toUpperCase()+'</h2>'+['title','lead','body'].map((k,i)=>'<label>'+[['Rubrik','Ingress','Brödtext'],['Title','Introduction','Body']][+(l==='en')][i]+'<textarea name="'+k+'_'+l+'" rows="'+[1,3,14][i]+'">'+esc(d[k+'_'+l])+'</textarea></label>').join('')+'</section>').join('')+
- '</div><div class="actions"><button class="primary" value="publish">'+(p?.published_at?'Uppdatera':'Publicera')+'</button><button value="draft">'+(p?.published_at?'Avpublicera till utkast':'Spara utkast')+'</button>'+(p?'<button value="delete">Radera</button>':'')+'</div><output role="alert"></output></form>'
+ '<label><input type="checkbox" name="pick" '+(d.pick?'checked':'')+'>Visa bland utvalda inlägg</label><label>Rubrik<input name="title_sv" value="'+esc(d.title_sv)+'"></label>'+
+ '<label>Ingress<textarea name="lead_sv" rows="3">'+esc(d.lead_sv)+'</textarea></label>'+
+ '<label id="worksField">Uppmärksammade verk (valfritt)<textarea name="works" rows="3" placeholder="Från person till person">'+esc(d.works)+'</textarea>En titel per rad. Lägg till en länk genom att skriva titel | https://…</label>'+
+ '<p>Brödtext och formatering ändrar du direkt i läsvyn.</p>'+
+ '<textarea hidden name="body_sv">'+esc(d.body_sv)+'</textarea>'+
+ '<div class="actions"><button class="primary" value="publish">'+(p?.published_at?'Uppdatera':'Publicera')+'</button><button value="draft">'+(p?.published_at?'Avpublicera till utkast':'Spara utkast')+'</button>'+(p?'<button value="delete">Radera</button>':'')+'</div><output role="alert"></output></form>'
  $('form').onsubmit=async e=>{
   e.preventDefault()
   const form=e.target, action=e.submitter?.value||'draft'
-  const data=Object.fromEntries(new FormData(form))
+  const data=studioData()
   data.pick=!!data.pick
   data.topic=Number(data.topic)
   const publish=action==='publish', remove=action==='delete'
@@ -136,12 +137,12 @@ function editor(p){
   out.textContent=''
   requestAnimationFrame(()=>{if(out.textContent)out.scrollIntoView({block:'center'})})
   if(!remove&&!/^(https:\/\/[^\s]+|assets\/\d+\.webp)$/.test(data.image)){out.textContent='Välj en lokal bild eller ange en https-adress.';return}
-  if(publish&&['sv','en'].some(l=>splitSheets(data['body_'+l]).some(page=>!page.trim()))){
-   out.textContent='Skriv brödtext på varje sida på båda språken eller ta bort tomma sidor.'
-   out.scrollIntoView({block:'center'})
+  if(!remove&&!data.title_sv.trim()){out.textContent='Ange en rubrik.';return}
+  if(!remove&&data.format==='long'&&!validWorks(data.works)){out.textContent='Ange en titel per rad och eventuellt | följt av en webbadress med https://.';return}
+  if(publish&&(!data.lead_sv.trim()||splitSheets(data.body_sv).some(x=>!x.trim()))){
+   out.textContent='Fyll i ingressen och skriv text på varje sida eller ta bort tomma sidor.'
    return
   }
-  if(!remove&&(!data.title_sv.trim()||(publish&&Object.values(data).some(s=>typeof s==='string'&&!s.trim())))){out.textContent=publish?'Fyll i båda språkens alla fält.':'Ange en svensk rubrik.';return}
   const record={id:p?.id||crypto.randomUUID(),data,published_at:publish?p?.published_at||new Date().toISOString():null}
   if(studio.saving)return
   studio.saving=true
@@ -165,13 +166,6 @@ function editor(p){
 }
 $('#menu').onclick=()=>dialog.showModal()
 dialog.onclick=e=>{if(e.target.closest('a,button')||e.target===dialog)dialog.close()}
-for(const l of ['sv','en'])$('#'+l).onclick=()=>{
- if(studio?.active)return switchStudio(l)
- if(lang===l)return
- localStorage.language=lang=l
- if($('form'))chromeText()
- else render()
-}
 history.scrollRestoration='manual'
 window.onhashchange=render
 render()

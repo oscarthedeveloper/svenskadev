@@ -15,26 +15,25 @@ Besök [startsidan](http://127.0.0.1:8794/) och tryck på pennan uppe till höge
 
 Med tom konfiguration lagras ändringar bara i den lokala webbläsaren under nyckeln svenskaPosts. Spara egna texter separat innan du går över till Supabase. Demot synkas aldrig. På en publik webbplats med tom konfiguration visas exemplen med redaktionen låst.
 
-## Välj inläggstyp
+## Redigera ett inlägg
 
-Öppna ett inlägg i redaktionen och välj **Kort** eller **Långt** i fältet Inläggstyp. Formatet gäller båda språken och kan ändras även efter publicering. Inläggets länk är densamma.
+Välj **Nytt inlägg** eller öppna en befintlig text. Allt skrivs och visas på svenska. Äldre översättningar ligger kvar i de befintliga posterna. För att spara ett nytt utkast räcker det med rubrik. För att publicera fyller du även i ingress och brödtext.
 
-- **Kort** öppnas i ett fönster över den sida du läser. Ingressen visas med stora bokstäver. Rulla ned eller tryck på nedåtpilen för att läsa brödtexten. Verktygsraden ändrar bara din egen läsvy. Stäng via den röda knappen, Esc eller ett klick utanför fönstret.
-- **Långt** har en egen helsidesvy med ett bokuppslag på svart bakgrund. Vänstersidan visar inläggsbilden i gråskala. Högersidan visar rubrik, ingress och text. Om texten fortsätter, använd pilarna under uppslaget eller tangentbordets vänster- och högerpil. På smala skärmar läser du sidorna uppifrån och ned. Stäng med krysset eller Esc.
+- **Kort** öppnas i ett fönster. Skriv rubriken i titelraden och ingressen i det stora textfältet. Rulla ned eller tryck på pilen för att nå brödtexten.
+- **Långt** öppnas som ett bokuppslag. På vänstersidan finns inläggsbilden, ämnet, ingressen och ett valfritt fält för mer text under bilden. Längre vänstertexter kan rullas. De två små bilderna är gemensamma för alla inlägg och följer läsarens inställning för minskad rörelse. På högersidan finns rubriken och brödtexten i två spalter.
+- **+ Ny sida** påbörjar en ny textsida. Brödtexten flödar också vidare automatiskt på dator. **− Sista sidan** tar bort sista manuella avsnittet. Bläddra med pilarna under uppslaget. På mobil läser du sidorna uppifrån och ned.
+- **Förhandsgranska** visar texten utan att spara eller publicera den. Återgå med Esc, den röda stängningsknappen eller **Redigera** i bokvyn. Spara innan du lämnar redaktionen.
 
-Exemplet *Är det de eller dem?* är kort och *Varifrån kommer vore?* är långt. Nya inlägg börjar som korta. Formatet lagras i data.format i befintlig JSON. Du behöver inte köra setup.sql igen när du uppdaterar en tidigare installation. Gamla exempel utan format får sitt standardformat från public/posts.js. Övriga befintliga inlägg utan format visas som korta tills redaktionen väljer något annat. Befintliga texter skrivs aldrig över av uppdateringen.
+### Verktyg
 
-## Redigera
+Markera text eller placera markören i dokumentet innan du väljer verktyg till höger. På mindre skärmar finns verktygen i en rullbar rad längst ned.
 
-Öppna **Nytt inlägg** eller välj ett befintligt. Du kommer direkt till läsvyn. Klicka på rubriken, ingressen eller brödtexten för att skriva. I korta inlägg sitter rubriken i fönstrets titelrad. Rulla ned eller tryck på pilen för att nå brödtexten. Växla mellan **SV** och **EN**. Texten finns kvar under arbetet när du växlar språk eller vy. Spara som utkast innan du lämnar sidan.
+- Använd fetstil, kursiv, understrykning, länkar och färgmarkeringar. För att göra en länk klickbar anger du en webbadress som börjar med https:// eller http://.
+- I brödtext och under bilden kan du även välja H1, H2, H3, vanligt stycke, citat, punktlista och tabell. Klicka i en tabell och välj tabellknappen igen för att ändra rader och kolumner.
+- Bokmärket öppnar **Uppmärksammade verk** för långa inlägg. Skriv en titel per rad, till exempel *Från person till person*. Lägg till en valfri länk efter ett lodstreck. Lämna fältet tomt för att dölja rubriken.
+- **Inställningar** innehåller ämne, bild, val för högerspalten och verk. Direktredigera formaterad rubrik och ingress i läsvyn. Om du ersätter dem i inställningarnas rena textfält återställs deras formatering.
 
-**Förhandsgranska** döljer redigeringsverktygen och visar den aktuella texten utan att spara eller publicera den. Byt språk i själva läsvyn. Återgå med Esc, den röda stängningsknappen eller **Redigera** i bokvyn.
-
-**Inställningar & kolumner** öppnar formuläret med bild, ämne, val för högerspalten och båda språken sida vid sida. Du kan också förhandsgranska direkt från respektive språkknapp där. Använd * runt ett ord i formuläret för kursiv stil och en tom rad före ett nytt stycke. I läsvyn kan du markera ett ord och trycka på ⌘I eller Ctrl+I.
-
-För långa inlägg flödar texten automatiskt till fler sidor på datorn. Bara första uppslaget har en bild. Med **+ Ny sida** lägger du till en manuell sidbrytning sist i den aktuella språkversionen. **− Sista sidan** tar bort sista manuella avsnittet på det språket. I kolumnerna motsvarar tre bindestreck på en egen rad en sidbrytning. På mobil läser du texten löpande och manuella sidbrytningar skiljer avsnitten åt.
-
-Svensk rubrik räcker för ett utkast. Vid publicering behövs båda språkens rubrik, ingress och brödtext. Fyll i eller ta bort tomma sidor innan publicering. För redan publicerade inlägg sparas dina ändringar först med **Uppdatera**. **Avpublicera** flyttar hela inlägget till utkast.
+**Uppdatera** sparar ändringar i en publicerad artikel. **Avpublicera** flyttar hela inlägget till utkast. Ändringar i det anslutna projektet gäller alla besökare.
 
 Välj bild ur listan genom att tömma bildfältet, eller klistra in en publik direktlänk via HTTPS. För egna bilder kan du lägga filer i public/assets i GitHub och sedan ange hela bildadressen på webbplatsen. Redaktionens bildfält laddar inte upp filer. Använd bilder du har rätt att publicera. Kontrollera utsnittet på mobil och dator.
 
@@ -69,10 +68,10 @@ Skapa ett nytt tomt arkiv. Lägg projektmappens innehåll direkt i roten så att
 
 Importera ett befintligt projekt från GitHub och välj arkivet. Använd roten som bas, lämna byggkommandot tomt och välj public som publiceringsmapp. Inställningen finns i netlify.toml. Se [Netlifys bygginställningar](https://docs.netlify.com/build/configure-builds/overview/).
 
-Testa den tilldelade netlify.app-adressen. Lägg sedan till svenska.dev i domäninställningarna om du äger domänen. Följ DNS-anvisningarna och kontrollera att HTTPS är aktivt. Ange den slutliga adressen som Site URL i Supabase Authentication. Testa inloggning, språkbyte och publicering på domänen.
+Testa den tilldelade netlify.app-adressen. Lägg sedan till svenska.dev i domäninställningarna om du äger domänen. Följ DNS-anvisningarna och kontrollera att HTTPS är aktivt. Ange den slutliga adressen som Site URL i Supabase Authentication. Testa inloggning, redigering och publicering på domänen.
 
 ## Filer och källor
 
-HTML, CSS och vanlig JavaScript utan byggsteg. Supabase JS 2.121.0 och Outfit från Fontsource 5.3.1 ligger lokalt. Licenser och bildlänkar finns i public/assets. Bilderna är WebP-versioner av äldre verk från Wikimedia Commons. Huvudbilden är Anders Zorns Midsommardans.
+HTML, CSS och vanlig JavaScript utan byggsteg. DOMPurify 3.5.2, Supabase JS 2.121.0 och Outfit från Fontsource 5.3.1 ligger lokalt. Licenser och bildlänkar finns i public/assets. Bilderna är WebP-versioner av äldre verk från Wikimedia Commons. Huvudbilden är Anders Zorns Midsommardans.
 
 För vidare läsning om [de och dem hos Språkrådet](https://www.isof.se/svenska-spraket/pa-gang/nyheter/nyheter-svenska/2023-03-23-de-och-dem-fortsatt-norm-for-standardsvenskan) och [svenska ordböcker](https://svenska.se/).
